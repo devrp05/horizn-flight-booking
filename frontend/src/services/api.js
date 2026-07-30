@@ -1,13 +1,16 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+// Priority: 1. VITE_API_URL env var, 2. Production Render URL, 3. Localhost fallback
+const API_BASE_URL = 
+  import.meta.env.VITE_API_URL || 
+  (import.meta.env.PROD ? 'https://horizn-flight-booking.onrender.com' : 'http://localhost:8000');
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 15000,
 });
 
 export const apiService = {

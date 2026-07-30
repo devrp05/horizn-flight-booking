@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -13,10 +14,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS configuration to allow local Vite dev server and production deployments
+# Configurable CORS origins (supports Vercel deployments, local dev, and wildcard)
+raw_origins = os.environ.get("ALLOWED_ORIGINS", "*")
+if raw_origins == "*":
+    origins = ["*"]
+else:
+    origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -24,14 +31,12 @@ app.add_middleware(
 
 @app.on_event("startup")
 def on_startup():
-    # Ensure database schema is created and populated with seed data
     db = SessionLocal_startup()
     try:
         seed_database_if_empty(db)
     finally:
         db.close()
 
-# Internal session for startup hook
 from .database import SessionLocal as SessionLocal_startup
 
 # Register Routers
